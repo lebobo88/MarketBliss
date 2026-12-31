@@ -12,7 +12,7 @@ MarketBliss is the **operational marketing organization** for the AiAppDeploymen
 
 MarketBliss is **not**:
 
-- The strategic CMO. That role lives in `<AIAPP_BASE>/ExecutiveSuite/.claude/agents/cmo.md`. MarketBliss receives `CSuiteDecisionPacket` / `CreativeBrief` envelopes from that CMO and emits `DecisionRecord` envelopes back.
+- The strategic CMO. That role lives in `<AIAPP_BASE>/ExecutiveSuite/plugins/executive-suite/agents/cmo.md`. MarketBliss receives `CSuiteDecisionPacket` / `CreativeBrief` envelopes from that CMO and emits `DecisionRecord` envelopes back.
 - The creative-production studio. Image / video / cinematography asset **generation** is delegated to Hydra's existing `creative` squad (`<AIAPP_BASE>/Hydra/squads/creative/`) which fronts RLM-Creative (ComfyUI, gemini-image, frontend-design). MarketBliss's own `marketing-production` squad owns the production *planning* layer (shot lists, talent / IP releases, locations, schedules, budgets, post-production briefs) and hands the resulting `ShotList` + `AssetJob` envelope pair downstream to that Hydra squad.
 - A pipeline runner. Hydra is the orchestrator. Pair-programmer is the code-quality harness. TheEights is the memory + evolution substrate.
 
@@ -38,11 +38,15 @@ Cross-squad communication uses the typed envelopes defined in `<AIAPP_BASE>/Hydr
 ## 3. Directory layout
 
 ```
-.claude/
+plugins/marketbliss/
+  .claude-plugin/plugin.json  Claude Code plugin manifest
   agents/      15 specialist persona markdown files
   skills/      15 reusable skill bundles (SKILL.md per dir)
   commands/    9 slash-command entry points
   teams/       5 pair-programmer-style team YAMLs (stage / gate / generator / judge)
+  hooks/       Claude Code plugin hooks
+  contracts/   declared cross-pack dependency providers
+  rubrics/     versioned MarketBliss rubric sources
 squads/        5 Hydra squad packs (one squad.yaml per dir)
 profiles/      6 industry profile YAMLs
 integrations/
@@ -53,7 +57,6 @@ output/        all generated artifacts land here (mirrors RLM convention)
   research/
   campaigns/<campaign-id>/{brief,strategy,assets,measurement}/
 progress/      run-state files (pipeline-state.json, checkpoint.json, config.json, events.jsonl)
-hooks.json     SessionStart / Pre + PostToolUse / PreCompact / Stop hooks
 PROJECT_MASTER.md     Section-9 master plan, 16-section taxonomy coverage
 taxonomy_blueprint.md   adopted verbatim from pair-programmer
 AGENTS.md      this file
@@ -89,7 +92,7 @@ Strict role boundaries: `gatekeeper` agents can block gates and require explicit
 
 ## 5. Skill roster
 
-Skills under `.claude/skills/<name>/SKILL.md`. User-invocable unless noted. Agents declare their skill set in frontmatter.
+Skills under `plugins/marketbliss/skills/<name>/SKILL.md`. User-invocable unless noted. Agents declare their skill set in frontmatter.
 
 | Skill | Purpose |
 |---|---|
@@ -154,7 +157,7 @@ The adapter under `integrations/eights-bridge/` is a stub in v1; daemon hookup i
 
 ## 9. Hydra wiring
 
-Each of the 5 squad packs uses `entrypoint: claude-skill` and `source_pack: https://github.com/lebobo88/MarketBliss`, mirroring the existing `creative` squad pattern. Router keywords are documented in `integrations/hydra-router-patch.md` — the user applies the patch to `<AIAPP_BASE>/Hydra/hydra_core/router.py:_KEYWORDS`.
+Each of the 5 squad packs uses `entrypoint: claude-native` and `source_pack: https://github.com/lebobo88/MarketBliss`. The Claude Code components live under `plugins/marketbliss/`; external providers are declared in `plugins/marketbliss/contracts/ecosystem-dependencies.json`. Router keywords are documented in `integrations/hydra-router-patch.md`.
 
 ---
 
